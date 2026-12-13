@@ -51,7 +51,7 @@ Tap **Load** in settings to list the models your key can use. Free tiers may use
 ## Run it
 It's one file, `index.html`, with no build step and no server.
 
-- **GitHub Pages:** Settings → Pages → Deploy from branch → `main` / root. Your app will be at `https://jbecher728.github.io/ReadTheRoom/`.
+- **GitHub Pages:** Settings → Pages → Deploy from branch → `main` / root. Your app will be at `https://harborapps.github.io/ReadTheRoom/`.
 - **Locally:** open `index.html` in Chrome or Edge.
 
 ## Privacy
