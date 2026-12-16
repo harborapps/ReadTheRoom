@@ -161,6 +161,14 @@ input.t:focus,select.t:focus,textarea.t:focus,button:focus-visible{outline:3px s
 .blunt h2{color:#fff}
 .blunt p{color:#e9e6f2}
 .ask .bub{font-size:15px}
+.ask .bub.rich{max-width:100%;background:transparent;padding:0;border-radius:0}
+.ask .bub.rich .openui-card{margin:0}
+/* ready-to-send messages (OpenUI CodeBlock) look like your own blue bubbles, wrapped, with the copy button */
+.ask .rich .openui-code-block-wrapper{position:relative}
+.ask .rich .openui-code-block-syntax-highlighter,.ask .rich .openui-code-block-syntax-highlighter code{background:var(--me)!important;color:#fff!important;font:15px/1.4 Figtree,system-ui,sans-serif!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+.ask .rich .openui-code-block-syntax-highlighter{border-radius:18px 18px 6px 18px!important;padding:10px 48px 10px 14px!important;margin:4px 0!important}
+.ask .rich .openui-code-block-syntax-highlighter span{color:#fff!important}
+.ask .rich .openui-code-block-copy-button{position:absolute!important;top:10px!important;right:8px!important;z-index:1;color:#fff!important;background:rgba(255,255,255,.2)!important;border:0!important;border-radius:10px!important}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 .list .item{display:flex;align-items:center;gap:14px;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;width:100%;text-align:left;box-shadow:0 3px 0 var(--line)}
 .list .item b{display:block;font-family:"Familjen Grotesk";font-size:17px}
@@ -559,6 +567,7 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
     </details>
     <p class="hint" style="margin-top:14px">Dating playbook: <a href="#" data-playbook>edit the coaching lens used in romantic reports</a></p>
     <label class="row" style="gap:10px;margin-top:14px"><input type="checkbox" id="rememberKey" checked style="width:22px;height:22px"> Remember my key in this browser</label>
+    <label class="row" style="gap:10px;margin-top:10px;flex-wrap:nowrap"><input type="checkbox" id="richQA" style="width:22px;height:22px;flex:none"> Rich answers in "Ask about this chat": tables, tabs and copy-ready messages (uses a few more tokens per question)</label>
     <h3 style="font-size:18px;margin:22px 0 4px">Your data</h3>
     <p class="hint" style="margin:0 0 8px">Your reads and settings live only in this browser. Clearing Chrome's site data wipes them, so save a backup file now and then.</p>
     <label class="row" style="gap:10px;flex-wrap:nowrap;font-size:15px"><input type="checkbox" id="bkKey" style="width:20px;height:20px;flex:none"> Include my API key in the backup</label>
@@ -1778,14 +1787,54 @@ function openChat(c,idx){
   $('#delChat').onclick=()=>{const b=$('#delChat');if(b.dataset.sure){chats=chats.filter(x=>x.id!==c.id);saveChats();renderHome();show('home',false)}else{b.dataset.sure=1;b.textContent='Tap again to delete for good'}};
   // ask
   const log=$('#askLog');const qa=c.qa||(c.qa=[]);
-  const drawQA=()=>{log.innerHTML=qa.map(x=>`<div class="bub me">${esc(x.q)}</div><div class="bub them">${fmt(x.a).replace(/\n/g,'<br>')}</div>`).join('')};drawQA();
+  const follow=t=>{$('#askIn').value=t;$('#askGo').click()};
+  const drawQA=()=>{OUI.clear();const rich=!!OUI.lib;
+    log.innerHTML=qa.map((x,i)=>`<div class="bub me">${esc(x.q)}</div>`+(x.ui&&rich?`<div class="bub them rich" data-ui="${i}"></div>`:`<div class="bub them">${fmt(x.a).replace(/\n/g,'<br>')}</div>`)).join('');
+    log.querySelectorAll('[data-ui]').forEach(el=>OUI.render(el,qa[+el.dataset.ui].ui,follow))};
+  if(OUI.on()&&qa.some(x=>x.ui))OUI.load().then(drawQA).catch(()=>{});drawQA();
   $('#askGo').onclick=async()=>{const q=$('#askIn').value.trim();if(!q)return;const btn=$('#askGo');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Thinking…';
-    try{const a=await callLLM({system:`You are ReadTheRoom, the same honest, warm, funny chat analyst who wrote the report below. Answer the user's follow-up about their ${c.type} chat with ${c.contact}. Be direct and specific, quote the chat when useful, keep it under 200 words unless they ask for more. If they want a message rewritten, give the rewritten message(s) ready to send, in their texting style, honest and without manipulation. Write in ${c.lang}. Plain text; **bold** allowed.`,
-      parts:[{type:'text',text:`REPORT SUMMARY:\n${reportPlain(c,R).slice(0,8000)}\n\nTRANSCRIPT:\n${transcriptText(c.msgs,c.contact,c.me)}\n\nEARLIER Q&A:\n${qa.slice(-4).map(x=>'Q: '+x.q+'\nA: '+x.a).join('\n')}\n\nQUESTION: ${q}`}],maxTokens:2000,json:false});
-      qa.push({q,a:a.trim()});saveChats();drawQA();$('#askIn').value='';
+    try{let rich=false;if(OUI.on()){try{await OUI.load();rich=true}catch(e){}}
+      const ask=rich=>callLLM({system:`You are ReadTheRoom, the same honest, warm, funny chat analyst who wrote the report below. Answer the user's follow-up about their ${c.type} chat with ${c.contact}. Be direct and specific, quote the chat when useful, keep it under 200 words unless they ask for more. If they want a message rewritten, give the rewritten message(s) ready to send, in their texting style, honest and without manipulation. Write in ${c.lang}. Plain text; **bold** allowed.`,
+      parts:[{type:'text',text:`REPORT SUMMARY:\n${reportPlain(c,R).slice(0,8000)}\n\nTRANSCRIPT:\n${transcriptText(c.msgs,c.contact,c.me)}\n\nEARLIER Q&A:\n${qa.slice(-4).map(x=>'Q: '+x.q+'\nA: '+x.a).join('\n')}\n\nQUESTION: ${q}`}].concat(rich?[{type:'text',text:'\n\nAnswer in openui-lang, following these rules exactly:\n\n'+OUI.prompt()}]:[]),maxTokens:rich?4000:2000,json:false});
+      let a=String(await ask(rich)).trim(),ui;
+      if(rich){const src=a.replace(/^```[a-z-]*\n?|```$/g,'').trim();const txt=await OUI.plain(src);if(txt.length>8){ui=src;a=txt}else if(/^\s*root\s*=/m.test(src))a=String(await ask(false)).trim()}
+      qa.push(ui?{q,a,ui}:{q,a});saveChats();drawQA();$('#askIn').value='';
     }catch(e){log.insertAdjacentHTML('beforeend',`<div class="err">${esc(e.message)}</div>`)}
     btn.disabled=false;btn.textContent='Ask'};
 }
+/* ---------------- rich answers (OpenUI, served from vendor/openui; nothing is fetched from anyone else) ---------------- */
+const OUI={p:null,lib:null,roots:[],
+  KEEP:['Card','CardHeader','TextContent','MarkDownRenderer','Callout','TextCallout','Separator','Table','Col','ListBlock','ListItem','CodeBlock','Tabs','TabItem','Accordion','AccordionItem','Steps','StepsItem','TagBlock','Tag','FollowUpBlock','FollowUpItem','InlineHeader'],
+  on(){return store.get('rtr.richQA',true)},
+  load(){
+    if(this.p)return this.p;
+    this.p=new Promise((res,rej)=>{
+      const l=document.createElement('link');l.rel='stylesheet';l.href='vendor/openui/openui-styles.css';document.head.append(l);
+      const s=document.createElement('script');s.src='vendor/openui/openui-bundle.min.js';
+      s.onload=()=>{try{this.lib=this.trim(window.__OpenUI.openuiChatLibrary);res()}catch(e){rej(e)}};
+      s.onerror=()=>{this.p=null;rej(new Error('Rich answers could not load.'))};document.head.append(s)});
+    return this.p},
+  trim(L){const keep=new Set(this.KEEP);for(let i=0;i<40;i++){try{return L.extend({components:{remove:Object.keys(L.components).filter(n=>!keep.has(n))}})}catch(e){const m=String(e).match(/remove "([^"]+)"/);if(!m)throw e;keep.add(m[1])}}return L},
+  prompt(){return this.lib.prompt({additionalRules:[
+    'Wrap the whole answer in one Card. Keep it short: under 200 words of text unless the user asks for more.',
+    'Put every ready-to-send message in its own CodeBlock so the user can copy it exactly.',
+    'Use a Table only to compare things side by side, and Tabs only for two or more alternative versions.',
+    'Never use Image, links or URLs.',
+    'End with a FollowUpBlock of two or three short follow-up questions the user might ask next, written as the user.']})},
+  clear(){this.roots.forEach(r=>{try{r.unmount()}catch(e){}});this.roots=[]},
+  render(el,src,onFollow){
+    const {React,createRoot,Renderer}=window.__OpenUI;const root=createRoot(el);this.roots.push(root);
+    root.render(React.createElement(Renderer,{response:src,library:this.lib,onAction:e=>{
+      if(e&&e.type==='continue_conversation'){const t=String(e.params?.message||e.humanFriendlyMessage||'').trim();if(t)onFollow(t)}}}));
+    return root},
+  /* Plain text of an answer (for the PDF, copy and earlier-Q&A context): every quoted string except one-word ids,
+     variants and language tags. Rendering is only used to check that the answer is valid ('' = nothing rendered). */
+  text(src){const out=[];for(const m of src.matchAll(/"((?:[^"\\]|\\.)*)"/g)){let t;try{t=JSON.parse('"'+m[1]+'"')}catch(e){t=m[1]}if(/^[a-z][\w-]*$/.test(t))continue;out.push(t)}return out.join('\n').trim()},
+  async plain(src){const box=document.createElement('div');box.style.cssText='position:fixed;left:-9999px;top:0;width:600px';document.body.append(box);
+    const root=this.render(box,src,()=>{});this.roots.pop();
+    for(let i=0;i<10&&!box.innerText.trim();i++)await new Promise(r=>setTimeout(r,50));
+    const ok=box.innerText.trim().length>8;root.unmount();box.remove();return ok?this.text(src):''}
+};
 async function makeReportFor(chat,extra){
   show('proc');$('#procTitle').textContent='Writing your report';$('#procLines').innerHTML='';$('#procErr').innerHTML='';pbar(0.05);
   const lines=['Reading between the lines','Counting who texts first','Checking the follow-through','Finding the moments that matter','Weighing the signals','Deciding your next move','Writing it up honestly'];
@@ -1822,7 +1871,7 @@ function syncBk(){const B=$('#bkProv').value,p=PROVIDERS[B];$('#bkFields').hidde
   if(!$('#bkModel').value||!$('#bkModel').dataset.p||$('#bkModel').dataset.p!==B){$('#bkModel').value=p.model;$('#bkModel').dataset.p=B}if(B==='ollama'&&!$('#bkBase').value)$('#bkBase').value=p.base;
   if(!$('#bkKey2').value)$('#bkKey2').value=store.get('rtr.key.'+B,'');fillModels(p.models,'#bkModelList')}
 function openSettings(msg){
-  $('#prov').value=settings.provider;$('#model').value=settings.model;$('#apiKey').value=apiKey();$('#baseUrl').value=settings.baseUrl||'';$('#acctId').value=settings.account||'';$('#rememberKey').checked=settings.remember;
+  $('#prov').value=settings.provider;$('#model').value=settings.model;$('#apiKey').value=apiKey();$('#baseUrl').value=settings.baseUrl||'';$('#acctId').value=settings.account||'';$('#rememberKey').checked=settings.remember;$('#richQA').checked=store.get('rtr.richQA',true);
   const b=settings.backup||{};$('#bkProv').value=b.provider||'';$('#bkModel').value=b.model||'';$('#bkModel').dataset.p=b.provider||'';$('#bkKey2').value=b.key||'';$('#bkBase').value=b.baseUrl||'';$('#bkAcct').value=b.account||'';
   syncProv();syncBk();$('#setMsg').innerHTML=msg?`<div class="okmsg" style="background:var(--vio2);border-color:#d4cbff;color:var(--vio)">${esc(msg)}</div>`:'';$('#settings').classList.add('on');
 }
@@ -1837,6 +1886,7 @@ function applySettings(f){const bk=f.backup?Object.assign({},f.backup,{key:f.rem
   settings={provider:f.provider,model:f.model,baseUrl:f.baseUrl,account:f.account,remember:f.remember,key:f.remember?f.key:'',backup:bk};sessionKey=f.key;if(f.backup&&!f.remember)sessionBk=f.backup.key;
   store.set('rtr.settings',settings);if(f.remember){if(f.key)store.set('rtr.key.'+f.provider,f.key);if(f.backup&&f.backup.key)store.set('rtr.key.'+f.backup.provider,f.backup.key)}else{store.del('rtr.key.'+f.provider)}}
 let sessionBk='';
+$('#richQA').onchange=e=>store.set('rtr.richQA',e.target.checked);
 $('#saveSettings').onclick=()=>{const f=readForm();const p=PROVIDERS[f.provider];if(!f.key&&!p.noKey){$('#setMsg').innerHTML='<div class="err">Paste your API key first.</div>';return}if(p.needsAccount&&!f.account){$('#setMsg').innerHTML='<div class="err">Add your Cloudflare Account ID.</div>';return}applySettings(f);$('#settings').classList.remove('on');toast('Saved')};
 $('#testKey').onclick=async()=>{const f=readForm();applySettings(f);const b=$('#testKey');b.disabled=true;b.innerHTML='<span class="spin" style="border-color:#ccc;border-top-color:var(--ink)"></span>';let out='';
   try{const t=await callWith(mainConf(),{system:'Reply with exactly: OK',parts:[{type:'text',text:'Say OK'}],maxTokens:300,json:false});out+=`<div class="okmsg">Connected ✓ ${esc(f.model)} replied: “${esc(String(t).trim().slice(0,40))}”</div>`}
@@ -2188,7 +2238,7 @@ $('#howtoSettings').onclick=()=>{$('#howto').classList.remove('on');openSettings
 
 renderHome();
 if(!apiKey()&&settings.provider!=='mock'&&!chats.length){/* first visit: gentle */}
-if(PROVIDERS.mock)window.RTR_callLLM=callLLM;
+if(PROVIDERS.mock){window.RTR_callLLM=callLLM;window.RTR_OUI=OUI}
 window.RTR={stitch,sameItem,overlap,chainsToItems,buildMessages,computeStats,get flow(){return flow},get chats(){return chats}};
 }
 </script>
