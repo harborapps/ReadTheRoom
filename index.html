@@ -14,7 +14,7 @@ VOICE: a frank, funny friend who reads your chat and tells you straight.
 IDEA: a lit doorway into a room; the report is what you see once you step in.
 PICTURE: chat bubbles and big stat cards; the report quotes real messages as bubbles.
 COLOUR and TYPE: ink on near-white, one violet, coral accent, pastel stat cards; Familjen Grotesk + Figtree.
-LAYOUT: one centred mobile column (max 640px), wizard steps with a progress bar.
+LAYOUT: one centered mobile column (max 640px), wizard steps with a progress bar.
 */
 :root{
   --bg:#f7f6fb;--card:#fff;--ink:#17141f;--soft:#5d5870;--line:#e6e3ee;
@@ -706,7 +706,7 @@ const TYPES=[
  {id:'friend',e:'🫶',bg:'#8be0bd',t:'A friend',s:'Best friend, old friend, work bestie…'},
  {id:'family',e:'🏠',bg:'#ffb58f',t:'Family',s:'Parent, sibling, family group…'},
  {id:'work',e:'📋',bg:'#9fb3ff',t:'Work',s:'Boss, colleague, client…'},
- {id:'other',e:'🤷',bg:'#c9b8ff',t:'Something else',s:'Roommate, neighbour, seller, anything…'}];
+ {id:'other',e:'🤷',bg:'#c9b8ff',t:'Something else',s:'Roommate, neighbor, seller, anything…'}];
 const APPS=['Text messages','iMessage','WhatsApp','Instagram','Messenger','Snapchat','Telegram','Discord','Hinge','Tinder','Bumble','Other'];
 const LANGS=['English','Spanish','French','Portuguese','German','Italian','Dutch','Polish','Turkish','Arabic','Hindi','Japanese','Korean','Chinese'];
 const PROVIDERS={
@@ -775,7 +775,7 @@ const SUBTYPES={
  friends:{q:'One friend or a group?',opts:[['friend','🫶','One friend','Best friend, old friend, work bestie'],['friends','😂','A friends group','Group chat, trip chat, team']],sit:['Drifting apart','Left out of plans','After a fight','Getting closer','Just read it']},
  family:{q:'Who\'s in it?',opts:[['family','👤','One family member','Parent, sibling, cousin'],['family','🏠','A family group','The family group chat']],sit:['Clearing the air','Setting a boundary','Reconnecting','Just read it']},
  work:{q:'Who is it with?',opts:[['work','🧑‍💼','My boss','Manager, lead, owner'],['work','🤝','A colleague','Teammate, coworker'],['work','💼','A client','Customer, contractor']],sit:['Getting a yes','Tension or conflict','Setting expectations','Just read it']},
- other:{q:'Who is it with?',opts:[['other','🏡','Roommate or neighbour',''],['other','🛒','A buyer or seller',''],['other','🤷','Someone else','']],sit:['What\'s going on here?','How should I reply?','Just read it']}};
+ other:{q:'Who is it with?',opts:[['other','🏡','Roommate or neighbor',''],['other','🛒','A buyer or seller',''],['other','🤷','Someone else','']],sit:['What\'s going on here?','How should I reply?','Just read it']}};
 function renderCat(){
   const cat=flow.cat||'dating';
   $('#catTabs').innerHTML=CATS.map(c=>`<button type="button" role="tab" class="${c.id===cat?'on':''}" data-cat="${c.id}">${c.e} ${c.t}</button>`).join('');
@@ -1006,7 +1006,7 @@ function shotSystem(ref){
   return `You transcribe ONE screenshot of a messaging app into structured JSON. Accuracy matters more than anything.
 Rules:
 - List every message bubble from top to bottom, exactly as shown.
-- "me" = the phone owner: bubbles on the RIGHT side (usually coloured). "them" = bubbles on the LEFT. In a group chat, use the sender name shown above left-side bubbles instead of "them".
+- "me" = the phone owner: bubbles on the RIGHT side (usually colored). "them" = bubbles on the LEFT. In a group chat, use the sender name shown above left-side bubbles instead of "them".
 - Copy text verbatim (keep typos, slang, emoji, line breaks as spaces). Never summarize, fix spelling, or guess hidden words.
 - If a bubble is cut off by the top or bottom edge of the screen (or hidden behind the keyboard or input bar), still include the readable part and set "partial": true.
 - Skip anything that is not a message: app header, input bar, keyboard, "typing…", read receipts ("Read", "Seen", "Delivered"), reactions, banners, the scroll-to-bottom button.
@@ -1562,7 +1562,7 @@ How to read:
 - Write everything in ${c.lang}.
 
 Next move:
-- Pick ONE verdict: "escalate" (${L('escalate')}: make intentions clearer or propose something concrete), "hold" (${L('hold')}: change a specific behaviour and see what happens), or "walk_away" (${L('walk_away')}: protect your time and dignity). Give a confidence (0-100) and why.
+- Pick ONE verdict: "escalate" (${L('escalate')}: make intentions clearer or propose something concrete), "hold" (${L('hold')}: change a specific behavior and see what happens), or "walk_away" (${L('walk_away')}: protect your time and dignity). Give a confidence (0-100) and why.
 - Write ready-to-send messages for ALL three paths (best path first, 2-3 messages each). Match the user's own texting style (length, punctuation, emoji, slang) so they sound like them. Messages must be honest, direct and kind: no mind games, jealousy plays, guilt-trips, negging or pressure. For walk_away, include a graceful option and note that simply not initiating is also fine.
 - Add specific do's and don'ts and how to read their response.
 - Pace (include in do's and don'ts when it fits this chat): reply at roughly their pace and length instead of out-investing them, end conversations while they are still warm, and after a silence send at most one friendly follow-up, then wait. Never suggest waiting on purpose as a tactic.
@@ -1595,13 +1595,13 @@ function sparkPrompt(){return `
 
 SPARKS: Romantic or physical interest can show up in group chats too. For any participant whose messages show real signs of romantic or flirty interest in the user (singling them out, flirting, private-joke energy, compliments, pushing to hang out one-on-one), add to their participant object:
 "spark":{"read":"romantic|casual","score":0-100,"evidence":"the specific signs, with a short real quote"}
-("romantic" = genuine interest in the user as a partner, "casual" = mainly physical). Most participants should have NO spark field: only add it when the evidence is real, never for ordinary friendliness. Also add a top-level "sparks":"one or two sentences summarising any romantic undercurrents involving the user, or empty string if there are none".`}
+("romantic" = genuine interest in the user as a partner, "casual" = mainly physical). Most participants should have NO spark field: only add it when the evidence is real, never for ordinary friendliness. Also add a top-level "sparks":"one or two sentences summarizing any romantic undercurrents involving the user, or empty string if there are none".`}
 function groupPrompt(names){return `
 
 GROUP CHAT: This is a group. Replace the "interest" field with these two fields:
-"participants":[{"name":"exactly as written in the transcript","emoji":"one emoji","role":"their role, e.g. The organiser / The joker / The glue / The quiet one / The hype person","vibe":"one line on how they act in the group","withYou":"how they engage with the user specifically, with evidence (replies, ignores, jokes, support, inside jokes)","closeness":0-100,"quote":"one short real message from them"}],
+"participants":[{"name":"exactly as written in the transcript","emoji":"one emoji","role":"their role, e.g. The organizer / The joker / The glue / The quiet one / The hype person","vibe":"one line on how they act in the group","withYou":"how they engage with the user specifically, with evidence (replies, ignores, jokes, support, inside jokes)","closeness":0-100,"quote":"one short real message from them"}],
 "yourPlace":{"position":"core|regular|edge|outsider","summary":"2-3 sentences: where the user stands in this group and why","strengths":["what the user brings that people respond to"],"tips":["3-5 specific ways to be more included or to deepen things with particular people"]}
-Include EVERY participant (${names.length}: ${names.join(', ')}). Use the computed "answers_you_first" stats. Use sections for the group's dynamics: who drives plans, sub-groups and alliances, who gets ignored, running jokes, and how the user is treated. Quotes use "from":"me" for the user or the person's name. For "paths", the messages can be for the whole group or one person: add "to":"the group" or "to":"<name>" on each message. "escalate" = lean in (organise something, be more present, deepen one-to-one friendships), "hold" = keep as is with one specific change, "walk_away" = step back from the group or invest elsewhere. Be fair and kind to everyone; don't guess at private feelings beyond the evidence.`}
+Include EVERY participant (${names.length}: ${names.join(', ')}). Use the computed "answers_you_first" stats. Use sections for the group's dynamics: who drives plans, sub-groups and alliances, who gets ignored, running jokes, and how the user is treated. Quotes use "from":"me" for the user or the person's name. For "paths", the messages can be for the whole group or one person: add "to":"the group" or "to":"<name>" on each message. "escalate" = lean in (organize something, be more present, deepen one-to-one friendships), "hold" = keep as is with one specific change, "walk_away" = step back from the group or invest elsewhere. Be fair and kind to everyone; don't guess at private feelings beyond the evidence.`}
 async function generateReport(chat,extra){
   const st=chat.stats;
   const sum={messages:st.count,share_percent:st.share,conversation_starters_percent:st.starters,separate_conversations:st.sessions,unanswered_conversations:st.unanswered,
@@ -1927,7 +1927,7 @@ ${pb.notes.slice(0,6000)}
 </playbook>
 Add a top-level "playbook" field to the JSON:
 "playbook": {"summary":"2-3 sentences: how well the user is following their playbook in this chat","points":[{"principle":"short name of one principle","status":"on|mixed|off","inChat":"what the chat shows, citing a short real quote or a stat","doThis":"one concrete next action, consistent with your verdict"}]}
-Cover the 3-6 principles most relevant to this chat. Apply the playbook only where it fits honest, respectful behaviour: if a principle would mean manipulating, pressuring or deceiving the other person, say so briefly and suggest the honest version instead. Keep your verdict and messages consistent with the playbook where they agree.`}
+Cover the 3-6 principles most relevant to this chat. Apply the playbook only where it fits honest, respectful behavior: if a principle would mean manipulating, pressuring or deceiving the other person, say so briefly and suggest the honest version instead. Keep your verdict and messages consistent with the playbook where they agree.`}
 function openPlaybook(){$('#settings').classList.remove('on');$('#pbName').value=playbook.name;$('#pbNotes').value=playbook.notes;$('#pbDefault').checked=!!playbook.enabled;$('#playbook').classList.add('on');$('#playbook .sheet').scrollTop=0}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-playbook]');if(t){e.preventDefault();openPlaybook()}});
 $('#playbook [data-close]').onclick=()=>$('#playbook').classList.remove('on');
@@ -1960,7 +1960,7 @@ const COURSE={name:'Read The Room 101',tagline:'A free, no-games course on readi
  {list:['Reply at roughly the length and energy they reply with.','If you asked the last question, let them carry the next beat.','If you planned the last two hangouts, leave room for them to suggest the next one.','Don’t send a follow-up to an unanswered text unless something actually changed.']},
  {h:'This isn’t a game'},
  {p:'Matching effort is not about playing it cool or pretending to care less. It’s about **leaving space for the other person to show you what they want**. You can’t see their interest if you fill every gap yourself.'},
- {p:'The best way to stop chasing is to have a full life: plans, friends, projects. Then a slow reply is just a slow reply, not the centre of your day.'},
+ {p:'The best way to stop chasing is to have a full life: plans, friends, projects. Then a slow reply is just a slow reply, not the center of your day.'},
  {ex:{bad:[['me','Hey!'],['me','How was your day?'],['me','Oh you’re probably busy haha']],good:[['me','Hope the big meeting went well. Tell me how it went when you’re free']],note:'One warm, complete message that doesn’t need an instant reply.'}},
  {try:'For the next week, don’t send a second message until they’ve answered the first. Notice how much space that opens up.'},
  {key:'Leave room for them to invest. Their effort is the answer you’re looking for.'}]},
@@ -1984,7 +1984,7 @@ const COURSE={name:'Read The Room 101',tagline:'A free, no-games course on readi
 {id:'confidence',e:'🎯',t:'Ask clearly, skip the reassurance loop',min:4,blurb:'Confident invitations without pressure.',body:[
  {p:'Confidence over text isn’t swagger. It’s being **clear and relaxed** about what you’re asking for, and okay with either answer.'},
  {h:'Habits that drain confidence'},
- {list:['Asking “are we good?” or “are you mad?” after a slow reply.','Apologising for asking someone out.','Over-explaining a simple message.','Hiding a real invite inside a joke so it’s easy to retreat.']},
+ {list:['Asking “are we good?” or “are you mad?” after a slow reply.','Apologizing for asking someone out.','Over-explaining a simple message.','Hiding a real invite inside a joke so it’s easy to retreat.']},
  {h:'Habits that build it'},
  {list:['Say what you want in one sentence.','Accept a “no” warmly and move on with your day.','Let silence be silence. It’s rarely about you.','Bring up worries in person, calmly, rather than over text.']},
  {ex:{bad:[['me','Sorry if this is weird but would you maybe want to get dinner sometime? No pressure lol totally fine if not']],good:[['me','I’d like to take you to dinner Friday. Are you in?']],note:'Short, warm, clear. Easy to answer either way.'}},
@@ -1995,7 +1995,7 @@ const COURSE={name:'Read The Room 101',tagline:'A free, no-games course on readi
  {h:'When to say it'},
  {list:['You’ve spent real time together, in person, more than a couple of times.','You notice you want more than what you have now.','You’d rather know than keep guessing.']},
  {h:'How to say it'},
- {list:['In person or on a call if you can. Text is fine if that’s how you two talk, but keep it short.','Talk about your own feelings, not their behaviour.','Ask a real question, and be ready for any answer.','Don’t make it a test or an ultimatum.']},
+ {list:['In person or on a call if you can. Text is fine if that’s how you two talk, but keep it short.','Talk about your own feelings, not their behavior.','Ask a real question, and be ready for any answer.','Don’t make it a test or an ultimatum.']},
  {ex:{bad:[['me','So what are we even doing? You never text first']],good:[['me','I really like spending time with you, and I’d like it to be more than friends. How do you feel about that?']],note:'About you, not an accusation. A real question at the end.'}},
  {p:'If the answer is yes, wonderful. If it’s no or “I don’t know”, you’ve got information you didn’t have yesterday, and that’s worth a lot.'},
  {try:'Write the one sentence you’d want to say. Then say it out loud once, so it’s ready when the moment comes.'},
@@ -2024,7 +2024,7 @@ const COURSE={name:'Read The Room 101',tagline:'A free, no-games course on readi
  {h:'What helps'},
  {list:['Take a break from their socials and your old chat. Archive it so you’re not rereading it.','Lean on friends. Make plans that have nothing to do with dating.','Move your body, sleep, and eat properly. Your mood follows.','Write down what you learned and what you want next time.']},
  {h:'What to avoid'},
- {list:['Texting to “just check in” when you really want them back.','Analysing old messages for hidden meaning.','Jumping into something new only to fill the gap.']},
+ {list:['Texting to “just check in” when you really want them back.','Analyzing old messages for hidden meaning.','Jumping into something new only to fill the gap.']},
  {p:'If you’re still struggling after a few weeks, or it’s affecting your sleep, work or mood, talking to a counsellor or someone you trust can make a real difference.'},
  {try:'Archive the chat today, and make one plan with a friend this week.'},
  {key:'You don’t need closure from them to move forward.'}]}
@@ -2077,10 +2077,10 @@ const QUIZ=[
  {l:'textToDate',q:'Which invite is strongest?',o:['“We should get food sometime”','“Free this week?”','“Tacos at Rosa’s Thursday at 7?”','“Let me know if you ever want to hang”'],a:2,why:'A day, a time and a place make it easy to say yes or no, and either answer tells you something.'},
  {l:'textToDate',q:'You’ve texted every day for three weeks but haven’t met. Best next step?',o:['Keep texting until it feels right','Suggest a specific plan to meet','Ask what they think this is','Text less to create mystery'],a:1,why:'Texting is the hallway. Move it into the room with a specific plan.'},
  {l:'flakes',q:'They cancel tonight’s plan. Best reply?',o:['“No worries! Tomorrow? Sunday? Tuesday?”','“Typical.”','“No problem. Sunday afternoon instead? If not, let me know what works”','Don’t reply'],a:2,why:'Gracious, one alternative, and the next step is theirs. Three options makes you their scheduler.'},
- {l:'flakes',q:'They’ve cancelled twice and never offered a new time. What does that suggest?',o:['They’re very busy. Keep offering new times','It’s a pattern worth noticing. Let them make the next move','Plan something bigger to impress them','Ask a mutual friend what’s going on'],a:1,why:'People who want to see you usually suggest a new time. Let their follow-through answer the question.'},
+ {l:'flakes',q:'They’ve canceled twice and never offered a new time. What does that suggest?',o:['They’re very busy. Keep offering new times','It’s a pattern worth noticing. Let them make the next move','Plan something bigger to impress them','Ask a mutual friend what’s going on'],a:1,why:'People who want to see you usually suggest a new time. Let their follow-through answer the question.'},
  {l:'confidence',q:'They took six hours to reply. Best response?',o:['“Are you mad at me?”','Reply normally, like nothing happened','Wait six hours to reply back','“Glad you remembered I exist lol”'],a:1,why:'Silence is rarely about you. Asking for reassurance or keeping score drains confidence.'},
  {l:'confidence',q:'Which is the most confident invite?',o:['“Sorry if this is weird but maybe dinner? No pressure lol”','“I’d like to take you to dinner Friday. Are you in?”','“Would you hate me if I asked you out?”','“My friend thinks we should go out haha”'],a:1,why:'One clear sentence, no apology, no escape hatch. Easy to answer either way.'},
- {l:'honest',q:'Best way to tell someone you want more than friendship?',o:['“So what are we even doing? You never text first”','Keep hinting until they figure it out','“I really like spending time with you and I’d like it to be more than friends. How do you feel?”','Post a vague story about it'],a:2,why:'Talk about your feelings, not their behaviour, and end with a real question.'},
+ {l:'honest',q:'Best way to tell someone you want more than friendship?',o:['“So what are we even doing? You never text first”','Keep hinting until they figure it out','“I really like spending time with you and I’d like it to be more than friends. How do you feel?”','Post a vague story about it'],a:2,why:'Talk about your feelings, not their behavior, and end with a real question.'},
  {l:'honest',q:'When is a good time to say what you want?',o:['After your first long text conversation','Once you’ve spent real time together and you’d rather know than keep guessing','Never. Let it happen naturally','Only when they bring it up first'],a:1,why:'After real time in person, a clear question beats months of guessing.'},
  {l:'walkAway',q:'You said what you want and they said “not like that”. Best next step?',o:['“Clearly you don’t care. Have a nice life”','Keep hanging out hoping they change their mind','Send a kind, clear message and step back','Block them without a word'],a:2,why:'Leave warmly and clearly. You keep your dignity and they keep their respect for you.'},
  {l:'walkAway',q:'You’re not sure whether to walk away. What’s a good way to find out?',o:['Try to make them jealous','Stop initiating for a couple of weeks and see what they do','Ask everyone you know','Send a long message listing everything wrong'],a:1,why:'Their move, or lack of one, when you stop carrying it, makes the decision clearer.'},
@@ -2133,7 +2133,7 @@ function practiceContext(c){
 }
 function personaSystem(c){
   const me=c.me||'the user';
-  return `You are playing ${pn(c)} in a private rehearsal tool. ${me} wants to practise a conversation with ${pn(c)} before having it for real. Reply exactly as ${pn(c)} most plausibly would, by text.
+  return `You are playing ${pn(c)} in a private rehearsal tool. ${me} wants to practice a conversation with ${pn(c)} before having it for real. Reply exactly as ${pn(c)} most plausibly would, by text.
 - Base ${pn(c)}'s personality, texting style (message length, punctuation, capitals, emoji, slang, how many messages in a row) and current level of interest ONLY on the real chat and analysis provided.
 - Be realistic, not flattering. If the chat shows low investment, reply the way they plausibly would: short, deflecting, slow to commit. Don't become warmer or more available than the evidence supports just because ${me} says something nice. If the evidence shows real warmth, show it.
 - Don't invent major facts about ${pn(c)}'s life. If asked something the chat doesn't show, answer vaguely, the way they might.
@@ -2149,8 +2149,8 @@ function renderPractice(){
   const starters=[...(Array.isArray(R.paths)?R.paths:[]).map(x=>x.messages?.[0]?.text).filter(Boolean),'Hey! How’s your week going?'].slice(0,4);
   $('#practiceView').innerHTML=`<div class="row" style="justify-content:space-between"><button class="chip" id="pBack" type="button">← Report</button><button class="chip" id="pReset" type="button">↺ Start over</button></div>
   <h2 style="margin:14px 0 4px">Practice with ${esc(pn(c))}</h2>
-  ${isGroup(c)?`<label class="f" for="pWho" style="margin-top:4px">Who do you want to practise with?</label><select class="t" id="pWho">${othersOf(c.msgs).map(n=>`<option ${n===pn(c)?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}
-  <div class="disc">🎭 <b>This is a best guess, not ${esc(pn(c))}.</b> The AI imitates how ${esc(pn(c))} might reply, based on ${c.msgs.length} real messages. Real people surprise us, and what ${esc(pn(c))} actually says may be very different. Use it to practise what you want to say, not to predict their answer.</div>
+  ${isGroup(c)?`<label class="f" for="pWho" style="margin-top:4px">Who do you want to practice with?</label><select class="t" id="pWho">${othersOf(c.msgs).map(n=>`<option ${n===pn(c)?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}
+  <div class="disc">🎭 <b>This is a best guess, not ${esc(pn(c))}.</b> The AI imitates how ${esc(pn(c))} might reply, based on ${c.msgs.length} real messages. Real people surprise us, and what ${esc(pn(c))} actually says may be very different. Use it to practice what you want to say, not to predict their answer.</div>
   <div class="tx pchat" id="pLog">${p.log.length?p.log.map(x=>x.coach?`<div class="coach">🧭 ${fmt(x.coach)}</div>`:`<div class="bub ${x.from==='me'?'me':'them'}">${esc(x.text)}</div>`).join(''):`<p class="hint" style="text-align:center;margin:30px 10px">Send a message the way you'd text ${esc(pn(c))}. Try one of these to start:</p>`}</div>
   ${!p.log.length?`<div class="chips" style="margin-top:10px">${starters.map(t=>`<button class="chip pstart" type="button">${esc(t)}</button>`).join('')}</div>`:''}
   <div id="pSug"></div>
